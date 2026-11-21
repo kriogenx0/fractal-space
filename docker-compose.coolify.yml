@@ -24,4 +24,4 @@ services:
       start_period: 5s
     labels:
       # HSTS: 1 week, no includeSubDomains/preload. Coolify attaches middlewares defined here to its routers for the domain.
-      - traefik.http.middlewares.hsts-fractalspace.headers.stsseconds=604800
+      - traefik.http.middlewares.hsts-fractalspace.headers.stsseconds=31536000
