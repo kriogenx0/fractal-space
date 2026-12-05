@@ -1,11 +1,11 @@
 # Git-based Docker Compose application in Coolify.
 # Assign the public domain to web's internal port 8080 in Coolify.
+# GitHub Actions tests and builds the production image and publishes it to GHCR (see
+# .github/workflows/image.yml), so the server only pulls it instead of building.
 services:
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: production
+    image: ghcr.io/kriogenx0/fractal-space:latest
+    pull_policy: always
     restart: unless-stopped
     expose:
       - "8080"
