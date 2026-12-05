@@ -105,5 +105,6 @@ await import('./check-experiment-info.mjs');
 await import('./check-grass.mjs');
 
 await import('./check-glyph-rain.mjs');
+await import('./check-fire.mjs');
 
 await import('./check-signals.mjs');

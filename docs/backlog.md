@@ -6,7 +6,7 @@ proposed experiments below are ideas, not claims that a source has been ported.
 
 ## Current baseline
 
-- 73 public experiments, including 28 Levitated adaptations/recreations.
+- 74 public experiments, including 28 Levitated adaptations/recreations.
 - Spectrum analyzer shipped in `f0c4123`: microphone, local files, test tones,
   logarithmic spectrum, waveform, waterfall, measurements, freeze, and PNG export.
   Docker checks and CI passed; 95 live pages/assets matched the release.
@@ -18,6 +18,8 @@ proposed experiments below are ideas, not claims that a source has been ported.
   fronts, manual gusts, five palettes, and paused/reduced-motion interaction.
 - Glyph rain adds two depths of falling procedurally invented glyphs, four
   scripts, seeded alphabets, a cursor lens that parts the columns, and slant.
+- Fire ports Killcraft's WebGL flame, ember, glow and smoke particles into a
+  bonfire with heat, wind, fireballs and five fire colors.
 - Liquid cursor, terrain, ripple plane, ball drop, topology constructions,
   pendulums, orbital gravity, Fibonacci sculpture, and rotating 3D drawing exist.
 - Index filters, the Sound/Games tags, site themes, expanded parameters, SEO metadata,

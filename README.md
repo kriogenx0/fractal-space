@@ -78,7 +78,7 @@ The existing `.openai/hosting.json` remains available for Sites hosting. Docker/
 
 ## New explorations
 
-The public index now includes 73 artworks. Hyperspace bloom projects a rotating 4-D hypercube; Gravity is a suggestion bends analytic particle streams around a movable singularity; Infinite descent builds a recursive polygon tunnel. All three use Canvas 2D, support touch and keyboard input, respect reduced motion, and offer PNG frame capture. Their shared renderer lives in `dist/wild-scenes.js`.
+The public index now includes 74 artworks. Hyperspace bloom projects a rotating 4-D hypercube; Gravity is a suggestion bends analytic particle streams around a movable singularity; Infinite descent builds a recursive polygon tunnel. All three use Canvas 2D, support touch and keyboard input, respect reduced motion, and offer PNG frame capture. Their shared renderer lives in `dist/wild-scenes.js`.
 
 To regenerate the four Canvas previews after changing their geometry, run `node scripts/render-wild.mjs --write`. The same renderer checks run in `make test-fast` and CI.
 
@@ -388,6 +388,22 @@ circuit marks, pinhole code, shard angles); R invents a new seeded alphabet;
 Color cycles five palettes. Fall speed and Columns are adjustable. Every glyph
 is a vector stroke pattern on a 3 × 4 grid, not a font character, so the
 piece draws identically everywhere and its preview is recorded as SVG.
+
+### Fire
+
+`wild.html?work=fire` carries over the flame renderer from Alex's game
+Killcraft (`src/views/game/render3d/burn3d.ts`), ported from three.js to raw
+WebGL in `dist/fire.js`. A seeded ring of hotspots feeds one fixed pool of
+particles: flames (camera-facing point sprites whose teardrop shape is torn by
+scrolling noise and colored on a blackbody ramp), twinkling embers, additive
+glow, and smoke that starts lit from below before it cools to soot. Flames are
+drawn premultiplied (mostly added light, a little cover) after the smoke, in
+two draw calls. Drag orbits, scroll or + − zooms, the cursor's horizontal
+position adds to Wind, Heat feeds the blaze, Space throws a fireball that
+streams flame and bursts where it lands, leaving the ground burning, R rebuilds
+the pyre, and Color cycles Killcraft's three fires (campfire, dragonfire,
+phoenix gold) plus witchfire and spirit flame. Its preview is a rendered JPEG;
+`scripts/check-fire.mjs` tests the particle simulation without WebGL.
 
 ## Screensaver
 

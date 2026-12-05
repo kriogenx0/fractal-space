@@ -582,6 +582,16 @@ pose without advancing time. Blades bend and lower heuristically; this is
 an artistic elastic animation, not an aerodynamic or vegetation solver.
 No external images, textures, source code or libraries are used at runtime.
 
+Fire (original MIT artwork, ported from Killcraft): a seeded ring of seven
+hotspots emits 160 × Heat flames per second plus embers, steady glows and
+black smoke. Flames rise (vy += 0.9/s², horizontal drag 3/s) for 0.5–0.8 s;
+their alpha is min(1, 8k)(1 − k²) and size swells then gutters, with k the
+age fraction. In the fragment shader two octaves of value noise scroll up
+through a teardrop SDF; heat = 1.3(1 − d) − 0.9(n − ½) − 0.3k feeds a
+blackbody ramp (r = 2.4h, g = 2.4h − 0.75, b = 2.4h − 1.7). Wind (slider plus
+cursor) accelerates flames, embers and smoke sideways. Fireballs fly a
+parabolic arc for 1.2 s, then burst and leave a patch burning for 4 s.
+
 Glyph rain (original MIT artwork): two depth layers of columns, each with
 two drops of seeded speed (0.55–1.5×), trail length and gap. A drop's head
 row is (phase · period + fall · speed) mod period; trail cells fade by
