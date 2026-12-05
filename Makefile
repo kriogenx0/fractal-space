@@ -4,7 +4,7 @@
 PORT ?= 3080
 export PORT
 
-.PHONY: all help setup install dev up build running down restart clean open logs ps test test-fast smoke sh shell deploy coolify-check seo
+.PHONY: all help setup install dev up build running down restart clean open logs ps test test-fast smoke sh shell deploy coolify-check seo screenshot
 
 all: help
 
@@ -66,6 +66,10 @@ deploy: ## Build and run the production stack on this Docker host
 seo: ## Regenerate pre-rendered experiment HTML, metadata and sitemap in Docker
 	@bash bin/development seo
 
+screenshot: ## Capture Orbit Breach's Dance Party Games screenshot into dist/dpg/ in Docker
+	@docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$(CURDIR)":/work -w /work/tools/screenshot \
+	  mcr.microsoft.com/playwright:v1.63.0-noble sh -c 'npm ci --no-audit --no-fund && node screenshot.mjs'
+
 help: ## Show task conventions and overrides (default)
 	@printf '%s\n' \
 	  'Development' \
@@ -83,6 +87,7 @@ help: ## Show task conventions and overrides (default)
 	  'Build and verify' \
 	  '  make build       Build the production image' \
 	  '  make seo         Regenerate experiment HTML, metadata, and sitemap' \
+	  '  make screenshot  Capture Orbit Breach for the Dance Party Games lobby' \
 	  '  make test-fast   JavaScript syntax, links, and thumbnails in Docker' \
 	  '  make smoke       Build and test an isolated production container' \
 	  '  make test        Run test-fast and smoke' \

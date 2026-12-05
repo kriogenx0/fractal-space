@@ -1,0 +1,9 @@
+{
+  "name": "fractal-space-dpg-screenshot",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Captures Orbit Breach's screenshot for the Dance Party Games lobby; not part of the site",
+  "type": "module",
+  "scripts": { "screenshot": "node screenshot.mjs" },
+  "dependencies": { "playwright": "1.63.0" }
+}
