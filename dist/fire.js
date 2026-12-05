@@ -169,7 +169,7 @@ export function createFireSim() {
       let r, g, b, a, s;
       if (kd === FLAME) { [r, g, b] = t; a = Math.min(1, k * 8) * (1 - k * k); s = base[i] * (0.75 + k * 0.5 - k * k * 0.6); } // swells, then gutters out
       else if (kd === EMBER) { r = t[0]; g = t[1] * 0.97; b = t[2] * 0.67; a = (1 - k) * (k > 0.7 ? 0.6 : 1); s = base[i]; }
-      else if (kd === GLOW) { r = t[0] * 0.9; g = t[1] * 0.55; b = t[2] * 0.35; a = Math.sin(k * Math.PI) * 0.9 * (0.8 + hash(i, sim.time) * 0.4); s = base[i]; }
+      else if (kd === GLOW) { r = t[0] * 0.9; g = t[1] * 0.55; b = t[2] * 0.35; a = Math.min(1, Math.sin(k * Math.PI) * 0.9 * (0.8 + hash(i, sim.time) * 0.4)); s = base[i]; }
       else {
         // fire's smoke starts lit by the flames below, then cools to soot; plain smoke stays grey
         const gr = kd === BLACK ? 0.16 + k * 0.18 : 0.45 + k * 0.15, glow = kd === BLACK ? Math.max(0, 1 - k * 5) : 0;
@@ -183,6 +183,9 @@ export function createFireSim() {
   }
   return { sim, emit, step, fill, throwFireball, landed, cap: CAP };
 }
+
+/** How far (in sprite widths) a flame's tip leans on screen for a wind along world +x, seen through this view. */
+export function flameLean(wind, view) { return clamp(wind, -4, 4) * 0.075 * view[0]; }
 
 export function makePool() { return { pos: new Float32Array(CAP * 3), col: new Float32Array(CAP * 4), size: new Float32Array(CAP), misc: new Float32Array(CAP * 4), n: 0 }; }
 
@@ -224,7 +227,7 @@ const NOISE = `
   }`;
 // Killcraft's flame shader, unchanged in substance. vMisc: x = shape (0 flame, 1 ember, 2 glow), y = seed, z = age 0..1
 const FLAME_FRAG = HEADER + `
-  uniform float uTime; uniform mat3 uHue;
+  uniform float uTime, uLean; uniform mat3 uHue;
   varying vec4 vColor; varying vec4 vMisc;
   ${NOISE}
   void main() {
@@ -247,6 +250,8 @@ const FLAME_FRAG = HEADER + `
     float up = clamp(uv.y + 0.5, 0.0, 1.0);
     vec2 p = uv;
     p.x += (n - 0.5) * 0.34 * up + sin(t * 1.3 + uv.y * 5.0) * 0.04 * up;
+    // wind bends the tongue: the base stays put and the tip is swept downwind, more as it ages
+    p.x -= uLean * up * up * (0.7 + 0.6 * k);
     // a teardrop: round at the base, drawn up to a point
     float wid = mix(0.34, 0.06, smoothstep(-0.25, 0.48, p.y));
     float d = length(vec2(p.x / wid, (p.y + 0.12) / (p.y < -0.12 ? 0.3 : 0.62)));
@@ -314,7 +319,7 @@ export function createFireScene(canvas) {
       buffers[name] = { b, data, size, loc: gl.getAttribLocation(prog, name) };
     }
     const u = name => gl.getUniformLocation(prog, name);
-    return { prog, pool, buffers, uView: u('uView'), uProj: u('uProj'), uScale: u('uScale'), uMax: u('uMaxSize'), uTime: u('uTime'), uHue: u('uHue') };
+    return { prog, pool, buffers, uView: u('uView'), uProj: u('uProj'), uScale: u('uScale'), uMax: u('uMaxSize'), uTime: u('uTime'), uHue: u('uHue'), uLean: u('uLean') };
   });
   const [flames, smoke] = sprites;
   const groundProg = program(GROUND_VERT, GROUND_FRAG), groundBuf = gl.createBuffer(), G = 18;
@@ -326,6 +331,7 @@ export function createFireScene(canvas) {
   const fire = createFireSim();
   // reduced motion and the first frame show a fire that is already burning
   for (let i = 0; i < 150; i++) fire.step(1 / 60);
+  let lean = null; // the wind the flames lean in, eased so a gust bends them rather than snapping them
   const params = state => ({ heat: state.a, wind: state.b + state.pointer[0] * 1.2, seed: state.seed });
 
   function drawPool(sp, cam, scale, tint) {
@@ -334,6 +340,8 @@ export function createFireScene(canvas) {
     gl.useProgram(sp.prog);
     gl.uniformMatrix4fv(sp.uView, false, cam.view); gl.uniformMatrix4fv(sp.uProj, false, cam.proj);
     gl.uniform1f(sp.uScale, scale); gl.uniform1f(sp.uMax, maxSize); gl.uniform1f(sp.uTime, fire.sim.time); if (sp.uHue) gl.uniformMatrix3fv(sp.uHue, false, tint.hue);
+    // the wind blows along world +x; lean by how much of that shows sideways on screen
+    if (sp.uLean) gl.uniform1f(sp.uLean, flameLean(lean, cam.view));
     for (const a of Object.values(sp.buffers)) {
       if (a.loc < 0) continue;
       gl.bindBuffer(gl.ARRAY_BUFFER, a.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a.data.subarray(0, n * a.size));
@@ -356,6 +364,7 @@ export function createFireScene(canvas) {
     gl.bindBuffer(gl.ARRAY_BUFFER, groundBuf); gl.enableVertexAttribArray(gPos); gl.vertexAttribPointer(gPos, 3, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(gPos);
     // smoke under normal blending, then the flames premultiplied: mostly added light, with a little cover
+    if (lean === null) lean = params(state).wind;
     fire.fill(flames.pool, smoke.pool, state.palette);
     const scale = H * 0.5 * cam.proj[5];
     gl.enable(gl.BLEND);
@@ -365,7 +374,7 @@ export function createFireScene(canvas) {
   }
   return {
     draw,
-    step(state, dt) { fire.step(dt, params(state)); },
+    step(state, dt) { const p = params(state); fire.step(dt, p); lean = lean === null ? p.wind : lean + (p.wind - lean) * Math.min(1, dt * 4); },
     special() { fire.throwFireball(); },
     sim: fire
   };

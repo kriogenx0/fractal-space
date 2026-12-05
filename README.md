@@ -399,7 +399,8 @@ scrolling noise and colored on a blackbody ramp), twinkling embers, additive
 glow, and smoke that starts lit from below before it cools to soot. Flames are
 drawn premultiplied (mostly added light, a little cover) after the smoke, in
 two draw calls. Drag orbits, scroll or + − zooms, the cursor's horizontal
-position adds to Wind, Heat feeds the blaze, Space throws a fireball that
+position adds to Wind (flame tips bend downwind in the shader, eased so gusts
+sweep rather than snap), Heat feeds the blaze, Space throws a fireball that
 streams flame and bursts where it lands, leaving the ground burning, R rebuilds
 the pyre, and Color cycles Killcraft's three fires (campfire, dragonfire,
 phoenix gold) plus witchfire and spirit flame. Its preview is a rendered JPEG;
