@@ -38,4 +38,5 @@
 !scripts/check-experiment-info.mjs
 !scripts/check-grass.mjs
 !scripts/check-glyph-rain.mjs
+!scripts/check-fire.mjs
 !scripts/check-signals.mjs

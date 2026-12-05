@@ -16,6 +16,13 @@
       "imageSHA256": "8a833cfd5d7c5d41df6fa647e7d540bf77c4654ba55bedf31a95e03b3a27d99d"
     },
     {
+      "slug": "fire",
+      "source": "thumbnails/fire.jpg",
+      "sourceSHA256": "0d72160fe1181a8ae885c11cedd88a0e7f4182da702b6a15622819d3f97b34ee",
+      "image": "social/fire.jpg",
+      "imageSHA256": "7c07e193991365b7d7afd3824660575714589d386dc6038714bf7e1881f6f3e4"
+    },
+    {
       "slug": "grass-wind",
       "source": "thumbnails/grass-wind.svg",
       "sourceSHA256": "b71011042717ebab7fdbf84baff80a18054e41abe575e2e94935908a44b43456",

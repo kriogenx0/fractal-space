@@ -208,3 +208,7 @@ fields and procedural previews contain no third-party source or assets.
 Glyph rain in dist/glyph-rain.js is an original MIT-licensed artwork and
 Canvas renderer by Alex Vaos. Its glyphs are procedurally generated vector
 stroke patterns; it bundles no fonts, third-party source or assets.
+
+Fire in dist/fire.js is an original MIT-licensed WebGL renderer by Alex Vaos,
+ported from the flame shaders and particle system of Alex's own game
+Killcraft. It bundles no third-party source or assets.
