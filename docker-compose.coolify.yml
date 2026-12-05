@@ -4,7 +4,8 @@
 # .github/workflows/image.yml), so the server only pulls it instead of building.
 services:
   web:
-    image: ghcr.io/kriogenx0/fractal-space:latest
+    # IMAGE_TAG (sha-<commit>) is set in Coolify by the deploy job, so each deploy runs the exact tested image.
+    image: ghcr.io/kriogenx0/fractal-space/prod:${IMAGE_TAG:-latest}
     pull_policy: always
     restart: unless-stopped
     expose:
