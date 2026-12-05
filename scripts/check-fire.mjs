@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const fire = await import('../dist/fire.js');
-const { createFireSim, fireHotspots, fireCamera, FIRE_TINTS, tintOf, hued, makePool, createFireScene } = fire;
+const { createFireSim, fireHotspots, fireCamera, FIRE_TINTS, tintOf, hued, makePool, createFireScene, flameLean } = fire;
 // hotspots are seeded, stable and sit on the ground near the centre
 assert.deepEqual(fireHotspots(3), fireHotspots(3)); assert.notDeepEqual(fireHotspots(3), fireHotspots(4));
 for (const [x, y, z] of fireHotspots(7)) assert(Math.hypot(x, z) <= 0.5 && y >= 0 && y < 0.3);
@@ -35,6 +35,11 @@ for (const [w, h] of [[390, 844], [1600, 900]]) for (const pitch of [-1.1, 1.1])
 }
 const dist = z => Math.hypot(...fireCamera({ yaw: 0, pitch: .38, zoom: z }, 100, 100).eye.map((v, i) => v - [0, .95, 0][i]));
 assert(dist(2) < dist(1));
+// flames lean with the wind: none when calm, downwind on screen, reversed from the other side, bounded
+const front = fireCamera({ yaw: 0, pitch: .38, zoom: 1 }, 100, 100).view, back = fireCamera({ yaw: Math.PI, pitch: .38, zoom: 1 }, 100, 100).view, side = fireCamera({ yaw: Math.PI / 2, pitch: .38, zoom: 1 }, 100, 100).view;
+assert.equal(flameLean(0, front), 0); assert(flameLean(2, front) > 0 && flameLean(-2, front) < 0);
+assert(flameLean(2, back) < 0, 'Seen from behind, the lean flips'); assert(Math.abs(flameLean(2, side)) < 1e-9, 'Wind toward the camera does not lean sideways');
+assert(Math.abs(flameLean(100, front)) <= 0.3 + 1e-9);
 // without WebGL the scene throws, so the page can say so
 assert.throws(() => createFireScene({ getContext: () => null }));
 // wiring: catalog entry, page handles, index card and preview
@@ -43,4 +48,4 @@ assert(wild.includes("if (slug === 'fire') return createFireScene(canvas);") && 
 assert(page.includes("fire = slug === 'fire'") && page.includes('scene?.special(state)') && page.includes('needs WebGL'));
 assert(index.includes('href="wild.html?work=fire"') && index.includes('thumbnails/fire.jpg'));
 const jpeg = readFileSync('dist/thumbnails/fire.jpg'); assert.equal(jpeg[0], 0xff); assert.equal(jpeg[1], 0xd8);
-console.log('PASS: fire — seeded hotspots, heat-scaled steady state, pool cap, exact pause, wind drift, fireball flight/landing/burnout, finite sprites, five tints with pale cores, bounded camera, WebGL fallback and page wiring.');
+console.log('PASS: fire — seeded hotspots, heat-scaled steady state, pool cap, exact pause, wind drift, fireball flight/landing/burnout, finite sprites, five tints with pale cores, wind lean, bounded camera, WebGL fallback and page wiring.');
