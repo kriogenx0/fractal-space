@@ -6,6 +6,7 @@ services:
   web:
     # IMAGE_TAG (sha-<commit>) is set in Coolify by the deploy job, so each deploy runs the exact tested image.
     image: ghcr.io/kriogenx0/fractal-space/prod:${IMAGE_TAG:-latest}
+    init: true
     pull_policy: always
     restart: unless-stopped
     expose:
