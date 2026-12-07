@@ -318,6 +318,11 @@ in-game screenshot, served at `/dpg/screenshot-{1280,640}.{webp,jpg}`.
 image) starts a run in headless Chromium and writes the four files to
 `dist/dpg/`. Run it after the game's look changes and commit the files.
 
+On the hub (framed with `?dpg=…`) Orbit Breach also unlocks achievements with `dpg:achieve`:
+surviving 30, 60 and 120 seconds in a run, 30 seconds on Expert and a minute in the Octagon
+(`orbitAchievements` and `hubAchiever` in `dist/orbit-breach.js`). Their names live in the hub's
+`shared/game.ts`; ids never change once shipped. Off the hub nothing is sent.
+
 ## Nodal patterns and coupled motion
 
 The collection includes 27 shared mathematical experiments. Chladni study

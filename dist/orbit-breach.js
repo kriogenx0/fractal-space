@@ -1,8 +1,12 @@
 // MIT License — Copyright (c) 2026 Alex Vaos. See LICENSE.txt.
 import { createOrbitGame, createOrbitView } from './orbit-breach-engine.js';
+// Dance Party Games achievements (danceparty.games lists them in its shared/game.ts; ids never change once shipped): what a run has earned so far.
+export function orbitAchievements(g){const out=[];if(g.time>=30)out.push('survive_30');if(g.time>=60)out.push('survive_60');if(g.time>=120)out.push('survive_120');if(g.difficulty==='expert'&&g.time>=30)out.push('expert_30');if(g.sides===8&&g.time>=60)out.push('octagon_60');return out;}
+// On the hub (framed with ?dpg=…) each new one is posted as dpg:achieve; the hub shows it and ignores repeats. Off the hub nothing is sent.
+export function hubAchiever(win){let onHub=false;try{const q=new URLSearchParams(win.location.search);onHub=win.parent!==win&&q.has('dpg')&&q.get('dpg')!=='watch';}catch{}const sent=new Set();let next=0;return ids=>{if(!onHub)return;for(const id of ids){if(sent.has(id))continue;sent.add(id);try{win.parent.postMessage({type:'dpg:achieve',id:'orbit-breach-'+(++next),achievement:id},'https://danceparty.games');}catch{}}};}
 export function initOrbit(doc, win, makeView = createOrbitView) {
   const $=id=>doc.querySelector('#'+id),canvas=$('arena'),held=new Set(),pointers=new Map(),sessionBests=new Map();
-  let model=createOrbitGame(),view,motion=!win.matchMedia('(prefers-reduced-motion: reduce)').matches,dirty=true,last=null,finished=false,best=0;
+  let model=createOrbitGame(),achieve=hubAchiever(win),view,motion=!win.matchMedia('(prefers-reduced-motion: reduce)').matches,dirty=true,last=null,finished=false,best=0;
   try{view=makeView(canvas);}catch{$('game-status').textContent='This game needs Canvas 2D. Try another browser.';$('start').disabled=true;$('game-action').disabled=true;return;}
   const storageKey=()=>`fractal-space-orbit-breach-v1:${model.game.sides}:${model.game.difficulty}`;
   function loadBest(){best=sessionBests.get(storageKey())||0;try{const n=Number(win.localStorage.getItem(storageKey()));if(Number.isFinite(n)&&n>=0&&n<=86400)best=Math.max(best,n);}catch{}}
@@ -30,7 +34,7 @@ export function initOrbit(doc, win, makeView = createOrbitView) {
   function resize(){const r=canvas.getBoundingClientRect(),ratio=Math.min(win.devicePixelRatio||1,2,1600/Math.max(r.width,r.height));canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));dirty=true;}
   new win.ResizeObserver(resize).observe(canvas);resize();loadBest();ui();
   $('save').onclick=()=>{view.draw(model.game,{motion});canvas.toBlob(blob=>{if(!blob)return;const url=win.URL.createObjectURL(blob),a=doc.createElement('a');a.download='fractal-space-orbit-breach.png';a.href=url;a.click();win.setTimeout(()=>win.URL.revokeObjectURL(url),1500);});};
-  function animate(now){win.requestAnimationFrame(animate);const dt=last===null?0:Math.max(0,Math.min((now-last)/1000,.05));last=now;if(doc.hidden)return;if(model.game.status==='playing'){model.advance(dt,direction());const g=model.game;$('time').textContent=g.time.toFixed(2)+' s';$('score').textContent=String(g.score);$('stage').textContent=String(g.stage);dirty=true;if(g.status==='dead'&&!finished){finished=true;record();clear();ui();$('game-status').textContent=`Run ended at ${g.time.toFixed(2)} seconds. Choose Try again or press R.`;}}if(dirty){view.draw(model.game,{motion});dirty=false;}}
+  function animate(now){win.requestAnimationFrame(animate);const dt=last===null?0:Math.max(0,Math.min((now-last)/1000,.05));last=now;if(doc.hidden)return;if(model.game.status==='playing'){model.advance(dt,direction());const g=model.game;achieve(orbitAchievements(g));$('time').textContent=g.time.toFixed(2)+' s';$('score').textContent=String(g.score);$('stage').textContent=String(g.stage);dirty=true;if(g.status==='dead'&&!finished){finished=true;record();clear();ui();$('game-status').textContent=`Run ended at ${g.time.toFixed(2)} seconds. Choose Try again or press R.`;}}if(dirty){view.draw(model.game,{motion});dirty=false;}}
   view.draw(model.game,{motion});dirty=false;win.requestAnimationFrame(animate);return {get model(){return model;},get motion(){return motion;},start,pause,resume,direction};
 }
 if(typeof document!=='undefined')initOrbit(document,window);
