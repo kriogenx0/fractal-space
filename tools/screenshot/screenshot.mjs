@@ -1,4 +1,4 @@
-// Captures Orbit Breach's in-game screenshot for Dance Party Games (danceparty.games): serves dist/,
+// Captures Orbit Breach's in-game screenshot for Dance Party Games (dancepartygames.com): serves dist/,
 // starts a run in headless Chromium and writes dist/dpg/screenshot-{1280,640}.{webp,jpg}, which the
 // hub shows in its lobby. Run `make screenshot` after a change to how the game looks, then commit
 // the four files. CHROMIUM_PATH points at another Chromium than Playwright's own.

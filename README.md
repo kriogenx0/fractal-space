@@ -312,7 +312,7 @@ be disabled and starts off with reduced motion. Collision and rendering share
 polygon coordinates; the 240 Hz simulation bounds work during long frames.
 `node scripts/check-orbit-breach.mjs --write` regenerates the actual preview.
 
-The Dance Party Games lobby (danceparty.games) shows Orbit Breach with its own
+The Dance Party Games lobby (dancepartygames.com) shows Orbit Breach with its own
 in-game screenshot, served at `/dpg/screenshot-{1280,640}.{webp,jpg}`.
 `make screenshot` (`tools/screenshot/screenshot.mjs`, in Playwright's Docker
 image) starts a run in headless Chromium and writes the four files to

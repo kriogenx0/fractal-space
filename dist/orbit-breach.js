@@ -1,9 +1,12 @@
 // MIT License — Copyright (c) 2026 Alex Vaos. See LICENSE.txt.
 import { createOrbitGame, createOrbitView } from './orbit-breach-engine.js';
-// Dance Party Games achievements (danceparty.games lists them in its shared/game.ts; ids never change once shipped): what a run has earned so far.
+// Dance Party Games achievements (dancepartygames.com lists them in its shared/game.ts; ids never change once shipped): what a run has earned so far.
 export function orbitAchievements(g){const out=[];if(g.time>=30)out.push('survive_30');if(g.time>=60)out.push('survive_60');if(g.time>=120)out.push('survive_120');if(g.difficulty==='expert'&&g.time>=30)out.push('expert_30');if(g.sides===8&&g.time>=60)out.push('octagon_60');return out;}
 // On the hub (framed with ?dpg=…) each new one is posted as dpg:achieve; the hub shows it and ignores repeats. Off the hub nothing is sent.
-export function hubAchiever(win){let onHub=false;try{const q=new URLSearchParams(win.location.search);onHub=win.parent!==win&&q.has('dpg')&&q.get('dpg')!=='watch';}catch{}const sent=new Set();let next=0;return ids=>{if(!onHub)return;for(const id of ids){if(sent.has(id))continue;sent.add(id);try{win.parent.postMessage({type:'dpg:achieve',id:'orbit-breach-'+(++next),achievement:id},'https://danceparty.games');}catch{}}};}
+// The hub moved from danceparty.games to dancepartygames.com: talk to whichever one frames the page.
+const HUBS=['https://dancepartygames.com','https://danceparty.games'];
+function hubOrigin(win){try{const o=win.location.ancestorOrigins?.[0]??new URL(win.document.referrer).origin;return HUBS.includes(o)?o:HUBS[0]}catch{return HUBS[0]}}
+export function hubAchiever(win){let onHub=false;try{const q=new URLSearchParams(win.location.search);onHub=win.parent!==win&&q.has('dpg')&&q.get('dpg')!=='watch';}catch{}const sent=new Set();let next=0;return ids=>{if(!onHub)return;for(const id of ids){if(sent.has(id))continue;sent.add(id);try{win.parent.postMessage({type:'dpg:achieve',id:'orbit-breach-'+(++next),achievement:id},hubOrigin(win));}catch{}}};}
 export function initOrbit(doc, win, makeView = createOrbitView) {
   const $=id=>doc.querySelector('#'+id),canvas=$('arena'),held=new Set(),pointers=new Map(),sessionBests=new Map();
   let model=createOrbitGame(),achieve=hubAchiever(win),view,motion=!win.matchMedia('(prefers-reduced-motion: reduce)').matches,dirty=true,last=null,finished=false,best=0;
