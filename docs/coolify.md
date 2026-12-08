@@ -1,6 +1,6 @@
 # Coolify deployment
 
-Production uses the existing **general-apps-coolify** GitHub App. Pushes to `main` notify Coolify through the App webhook and deploy to **https://fractalspace.org**. GitHub Actions validates the code independently; deployment does not wait for Actions and needs no Coolify secrets in GitHub.
+Production follows Star Escape's release strategy, the standard for every Dance Party Games game: only a release tag `vX.Y.Z` on `main` changes **https://fractalspace.org**. The tag's run of `.github/workflows/image.yml` tests and builds it, publishes `ghcr.io/kriogenx0/fractal-space/prod:vX.Y.Z`, sets the app's `IMAGE_TAG` to `vX.Y.Z` and deploys (secret `COOLIFY_API_TOKEN`). Pushes to `main` only publish `:sha-<commit>`. The source is still the **general-apps-coolify** GitHub App, so a webhook redeploy still runs the pinned release image.
 
 ## Resource settings
 
@@ -30,16 +30,16 @@ The production application is `fractal-space`, UUID `yxykrbxr17zeyjv80knsm5bx`, 
 
 - Source: `general-apps-coolify`, App ID `5320962`, installation `171489770`.
 - Repository: `kriogenx0/fractal-space`, ID `1435103059`; branch `main`, commit `HEAD`.
-- Auto Deploy: **enabled** (Deploy on push / webhooks).
+- Auto Deploy: **disabled**, so pushes to `main` don't restart the app (a webhook redeploy would still run the pinned release image).
 - App webhook: `https://coolify.homecloud.one/webhooks/source/github/events`, subscribed to `push`; HTTPS certificate validation enabled.
 - Public `web` service domain: `https://fractalspace.org:8080`. Coolify terminates TLS on public port 443 and routes internally to port 8080.
 - Preview deployments remain disabled.
 
-The App already has repository access. Use its existing installation and webhook; no separate repository hook, deploy key, or Actions deployment token is required. An empty repository webhooks list does not indicate a missing App webhook: App webhooks are configured on the App itself.
+The App already has repository access. Use its existing installation; no separate repository hook or deploy key is required. Releases need the `COOLIFY_API_TOKEN` Actions secret. An empty repository webhooks list does not indicate a missing App webhook: App webhooks are configured on the App itself.
 
-Run `make test` before pushing. A push to `main` starts Coolify deployment and GitHub CI independently. A green CI result does not prove deployment completed. Verify the Coolify deployment records the pushed SHA, reaches `finished`, and leaves the service healthy before reporting it live.
+Run `make test` before pushing. After a release, the workflow waits for the Coolify deployment to finish. Verify the deployment runs the release's image, reaches `finished`, and leaves the service healthy before reporting it live.
 
-If pushes stop deploying, check the application's source and repository ID, Auto Deploy, App installation access, and GitHub App webhook deliveries. A successful webhook request only confirms acceptance; inspect the deployment result separately. Avoid adding a second deployment trigger in Actions.
+If a release doesn't deploy, check the `COOLIFY_API_TOKEN` secret, the app's `IMAGE_TAG`, and the deployment log in Coolify. The release workflow is the only deployment trigger.
 
 ## Local readiness check
 
@@ -67,7 +67,7 @@ Expect `/healthz` to return `ok`; JavaScript should have a JavaScript Content-Ty
 
 ## Rollback
 
-Temporarily disable Auto Deploy on this Coolify application and select the previously healthy deployment in Coolify. Restore the prior image/commit and confirm health and public routes. There are no databases, migrations, uploaded files, or persistent volumes to reverse.
+Run `image.yml` by hand on the previous release tag (`gh workflow run image.yml --ref vX.Y.Z`), or set `IMAGE_TAG` to that tag in Coolify and redeploy. Confirm health and public routes. There are no databases, migrations, uploaded files, or persistent volumes to reverse.
 
 ## References
 

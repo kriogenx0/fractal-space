@@ -35,6 +35,23 @@ make test       # Both checks
 
 The smoke test starts a temporary container on a randomly assigned localhost port, checks pages, JavaScript MIME types, thumbnails, health, missing-file responses, and the non-root runtime, then removes that container. It does not disturb the development or production stack. These checks do not replace visual browser testing of Canvas/WebGL rendering.
 
+## Releases
+
+This game follows the same release strategy as Star Escape and every Dance Party Games game. Pushes to
+`main` test the game and build its image (`:sha-<commit>`) but never change the live site, https://fractalspace.org.
+Alex decides when to release. A release is a [semver](https://semver.org) tag on `main`: patch
+(`v1.0.1`) for fixes, minor (`v1.1.0`) for new features, major for big overhauls.
+
+```sh
+git checkout main && git pull
+git tag -a v1.1.0 -m "v1.1.0"
+git push origin v1.1.0
+```
+
+The tag runs `.github/workflows/image.yml`: it tests and builds that commit, publishes the image as `:v1.1.0`,
+pins the Coolify app to that release, deploys it and creates the GitHub Release. To roll back, run the
+workflow by hand on an older tag (Actions, Run workflow, pick the tag).
+
 ## Coolify
 
 Use [docs/coolify.md](docs/coolify.md) for the GitHub App connection, resource settings, and verification/rollback steps. In Coolify select **Docker Compose**, branch `main`, base directory `/`, and **`/docker-compose.coolify.yml`**. Route the `web` service to internal port **8080**. No runtime secrets, database, or persistent storage are needed.
@@ -44,7 +61,7 @@ make coolify-check
 make test
 ```
 
-Coolify uses the existing **general-apps-coolify** GitHub App and automatically deploys pushes to `main` at **https://fractalspace.org**. Keep **Auto Deploy enabled** for this resource. GitHub Actions runs validation independently; it does not trigger or gate deployment, and needs no Coolify API credentials. Run `make test` before pushing. `make deploy` below runs production directly on the current Docker host; it does not deploy to Coolify.
+Only a release deploys **https://fractalspace.org** (see Releases above): the release pins the app's `IMAGE_TAG` to `vX.Y.Z`, so a push to `main`, even one that reaches Coolify through the **general-apps-coolify** GitHub App, keeps serving the released image. Turn **Auto Deploy off** for this resource so pushes don't restart it. Run `make test` before pushing. `make deploy` below runs production directly on the current Docker host; it does not deploy to Coolify.
 
 ## Production container
 
