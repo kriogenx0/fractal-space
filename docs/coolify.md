@@ -26,7 +26,7 @@ The runtime is non-root with a read-only filesystem and `/tmp` tmpfs. Nginx list
 
 ## GitHub App and automatic deployment
 
-The production application is `fractal-space`, UUID `yxykrbxr17zeyjv80knsm5bx`, in the **Fractal Space** project. Its source is the installed GitHub App, not the Public GitHub source.
+The production application is `fractal-space-pilot`, UUID `ctiidymqpzhhdecyfh32l4ib`, in the **Fractal Space** project, on the **little-pilot** server (134.199.239.22), where every Dance Party Games game runs. DNS for fractalspace.org (DigitalOcean) points there. Non-secret details are in `docs/deployment.yaml`. The old `fractal-space` app on the general server was replaced on 2026-12-08. Its source is the installed GitHub App, not the Public GitHub source.
 
 - Source: `general-apps-coolify`, App ID `5320962`, installation `171489770`.
 - Repository: `kriogenx0/fractal-space`, ID `1435103059`; branch `main`, commit `HEAD`.

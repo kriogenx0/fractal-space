@@ -1,0 +1,24 @@
+# Non-secret deployment details for fractalspace.org. Live infrastructure wins: check Coolify and
+# DigitalOcean before changing anything. See docs/coolify.md.
+app: fractal-space
+coolify:
+  url: https://coolify.homecloud.one
+  project: Fractal Space                   # wvrbnwa8njvyegyrwezgeko4
+  server:
+    name: little-pilot
+    uuid: 21f29fugzomepxxsfxs2gmkx
+    ip: 134.199.239.22
+  application:
+    name: fractal-space-pilot
+    uuid: ctiidymqpzhhdecyfh32l4ib
+    build_pack: dockercompose               # docker-compose.coolify.yml, pulls the GHCR image
+    image: ghcr.io/kriogenx0/fractal-space/prod
+    tag: sha-<commit>                       # IMAGE_TAG, set by the release workflow
+    service: web
+    port: 8080
+    health_check: /healthz
+    domain: https://fractalspace.org
+    auto_deploy: false
+dns:                                        # DigitalOcean DNS
+  fractalspace.org:
+    "@": 134.199.239.22
