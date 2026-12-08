@@ -1,9 +1,9 @@
-# Tests the game and builds its Docker image on every push. Pushes to main and pull requests never
-# deploy: main publishes the image to GitHub's container registry as :sha-<commit> only.
+# Pushes to main run nothing (Alex: not every commit needs tests). Pull requests and runs by hand
+# test and build without deploying.
 #
 # Releases follow Star Escape's strategy (kriogenx0/star_escape), the standard for every Dance Party
 # Games game: production only changes when a semver tag vX.Y.Z is pushed on main, which Alex asks
-# for by saying "release". The tag's run tests and builds that commit again, publishes it as
+# for by saying "release". The tag's run tests and builds that commit (a failure stops the deploy), publishes it as
 # :vX.Y.Z, :sha-<commit> and :latest, pins the Coolify app to :vX.Y.Z, deploys it and creates the
 # GitHub Release. To roll back or retry, run this workflow by hand on an existing tag.
 #
@@ -12,8 +12,8 @@
 name: Test, build and release
 
 on:
+  # Pushes to main run nothing: tests and the build run on a release tag, where they gate the deploy.
   push:
-    branches: [main]
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
@@ -93,7 +93,7 @@ jobs:
           file: Dockerfile
           target: production
           push: true
-          # Main publishes only :sha-<commit>; a release tag also publishes :vX.Y.Z and :latest.
+          # A release tag publishes :sha-<commit>, :vX.Y.Z and :latest; other runs (by hand) only :sha-<commit>.
           tags: |
             ${{ steps.name.outputs.image }}:sha-${{ github.sha }}
             ${{ startsWith(github.ref, 'refs/tags/v') && format('{0}:{1}', steps.name.outputs.image, github.ref_name) || '' }}

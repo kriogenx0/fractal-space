@@ -1,6 +1,6 @@
 # Coolify deployment
 
-Production follows Star Escape's release strategy, the standard for every Dance Party Games game: only a release tag `vX.Y.Z` on `main` changes **https://fractalspace.org**. The tag's run of `.github/workflows/image.yml` tests and builds it, publishes `ghcr.io/kriogenx0/fractal-space/prod:vX.Y.Z`, sets the app's `IMAGE_TAG` to `vX.Y.Z` and deploys (secret `COOLIFY_API_TOKEN`). Pushes to `main` only publish `:sha-<commit>`. The source is still the **general-apps-coolify** GitHub App, so a webhook redeploy still runs the pinned release image.
+Production follows Star Escape's release strategy, the standard for every Dance Party Games game: only a release tag `vX.Y.Z` on `main` changes **https://fractalspace.org**. The tag's run of `.github/workflows/image.yml` tests and builds it, publishes `ghcr.io/kriogenx0/fractal-space/prod:vX.Y.Z`, sets the app's `IMAGE_TAG` to `vX.Y.Z` and deploys (secret `COOLIFY_API_TOKEN`). Pushes to `main` run no workflow; a failing test or build stops the release. The source is still the **general-apps-coolify** GitHub App, so a webhook redeploy still runs the pinned release image.
 
 ## Resource settings
 

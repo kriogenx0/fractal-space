@@ -38,7 +38,7 @@ The smoke test starts a temporary container on a randomly assigned localhost por
 ## Releases
 
 This game follows the same release strategy as Star Escape and every Dance Party Games game. Pushes to
-`main` test the game and build its image (`:sha-<commit>`) but never change the live site, https://fractalspace.org.
+`main` run no tests or builds and never change the live site, https://fractalspace.org.
 Alex decides when to release. A release is a [semver](https://semver.org) tag on `main`: patch
 (`v1.0.1`) for fixes, minor (`v1.1.0`) for new features, major for big overhauls.
 
@@ -49,7 +49,9 @@ git push origin v1.1.0
 ```
 
 The tag runs `.github/workflows/image.yml`: it tests and builds that commit, publishes the image as `:v1.1.0`,
-pins the Coolify app to that release, deploys it and creates the GitHub Release. To roll back, run the
+pins the Coolify app to that release, deploys it and creates the GitHub Release. A failing test or
+build stops the deploy, so watch the run (`gh run watch`) until it passes and the site serves the new
+version. To roll back, run the
 workflow by hand on an older tag (Actions, Run workflow, pick the tag).
 
 ## Coolify
